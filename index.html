@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Konklave Kandidaten Tool</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.card {
+    width: 150px;
+    background: white;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+.img {
+    width: 100%;
+    height: 120px;
+    background: #ddd;
+    background-size: cover;
+    background-position: center;
+}
+
+.info {
+    padding: 5px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 3px;
+}
+
+.flag {
+    font-size: 16px;
+}
+
+input, select {
+    width: 100%;
+    font-size: 12px;
+    margin: 2px 0;
+}
+
+.small {
+    width: 32%;
+}
+
+.delete-btn {
+    position: absolute;
+    top: 2px;
+    right: 5px;
+    background: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+button {
+    margin: 10px;
+    padding: 6px 12px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Konklave Kandidaten</h2>
+
+<button onclick="addCard()">+ Kandidat hinzufügen</button>
+
+<div class="container" id="container"></div>
+
+<script>
+const maxCards = 10;
+
+const colors = {
+    ERZ: "#002060",
+    TRA: "#0050ff",
+    KON: "#66b3ff",
+    MOD: "#ffd700",
+    REF: "#ff9999",
+    LIB: "#ff3333",
+    PRO: "#8b0000"
+};
+
+// große Flaggenliste
+const flags = {
+    IT:"🇮🇹", DE:"🇩🇪", FR:"🇫🇷", ES:"🇪🇸", US:"🇺🇸",
+    GB:"🇬🇧", PL:"🇵🇱", HU:"🇭🇺", AT:"🇦🇹", CH:"🇨🇭",
+    BR:"🇧🇷", AR:"🇦🇷", MX:"🇲🇽", CA:"🇨🇦",
+    PH:"🇵🇭", KR:"🇰🇷", JP:"🇯🇵", CN:"🇨🇳", IN:"🇮🇳",
+    AU:"🇦🇺", ZA:"🇿🇦", NG:"🇳🇬", EG:"🇪🇬"
+};
+
+function getFlag(code) {
+    return flags[code] || "🏳️";
+}
+
+function createCard() {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+        <button class="delete-btn" onclick="removeCard(this)">X</button>
+
+        <div class="img"></div>
+
+        <div class="info">
+
+            <input placeholder="Name">
+
+            <div class="row">
+                <input class="small" type="number" placeholder="Alter">
+                <input class="small" type="number" placeholder="Stimmen">
+                <span class="flag">🏳️</span>
+            </div>
+
+            <select onchange="updateColor(this)">
+                <option value="">Ausrichtung</option>
+                <option value="ERZ">Erz</option>
+                <option value="TRA">Tra</option>
+                <option value="KON">Kon</option>
+                <option value="MOD">Mod</option>
+                <option value="REF">Ref</option>
+                <option value="LIB">Lib</option>
+                <option value="PRO">Pro</option>
+            </select>
+
+            <select onchange="updateFlag(this)">
+                <option value="">Nation</option>
+                ${Object.keys(flags).map(f => `<option value="${f}">${f}</option>`).join("")}
+            </select>
+
+            <input type="file" accept="image/*" onchange="loadImage(event)">
+        </div>
+    `;
+
+    return div;
+}
+
+function addCard() {
+    const container = document.getElementById("container");
+    if (container.children.length >= maxCards) return;
+    container.appendChild(createCard());
+}
+
+function removeCard(btn) {
+    btn.closest(".card").remove();
+}
+
+function updateColor(select) {
+    const card = select.closest(".card");
+    card.style.borderBottom = "10px solid " + colors[select.value];
+}
+
+function updateFlag(select) {
+    const flagSpan = select.closest(".info").querySelector(".flag");
+    flagSpan.textContent = getFlag(select.value);
+}
+
+function loadImage(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const imgDiv = event.target.closest(".card").querySelector(".img");
+        imgDiv.style.backgroundImage = `url(${e.target.result})`;
+    };
+
+    if (file) reader.readAsDataURL(file);
+}
+
+// Start mit 5 Karten
+for (let i = 0; i < 5; i++) addCard();
+</script>
+
+</body>
+</html>
